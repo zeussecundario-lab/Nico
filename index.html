@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NICO</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --surface: #0b0b0e;
+      --surface-2: #101014;
+      --border: #202028;
+      --border-sub: #18181f;
+      --text: #f4f4f6;
+      --muted: #8b8d98;
+      --accent: #ffffff;
+      --accent-inv: #070709;
+    }
+    body.light {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #f1f2f5;
+      --border: #d4d7dd;
+      --border-sub: #e4e6eb;
+      --text: #0b0b0e;
+      --muted: #525560;
+      --accent: #0b0b0e;
+      --accent-inv: #ffffff;
+    }
+    body.accent-silver { --accent: #d4d4d8; --accent-inv: #070709; }
+    body.accent-slate { --accent: #9ca3af; --accent-inv: #070709; }
+    body.accent-zinc { --accent: #e4e4e7; --accent-inv: #070709; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 96px;
+    }
+
+    @keyframes nicoPulse {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-2px) scale(1.03); }
+    }
+    .bot-anim { animation: nicoPulse 2.4s ease-in-out infinite; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    .topbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .bot-mini {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .subtabs-wrap {
+      max-width: 900px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .subtab {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .subtab.active {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border-color: var(--accent);
+    }
+
+    .main {
+      max-width: 900px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+    }
+    .section-title { font-size: 19px; font-weight: 800; color: var(--text); margin-bottom: 14px; }
+    .sub-title { font-size: 15px; font-weight: 700; color: var(--text); margin: 16px 0 10px; }
+
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (max-width: 540px) { .kpis { grid-template-columns: 1fr; } }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border-sub);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .kpi-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 18px; font-weight: 800; color: var(--text); margin-top: 6px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 580px) { .form-grid { grid-template-columns: 1fr; } }
+    .full { grid-column: 1 / -1; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13px;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-pill {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-pill.active {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border-color: var(--accent);
+    }
+    .btn-mini {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-sub);
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .row:last-child { border-bottom: none; }
+    .row-title { font-weight: 700; color: var(--text); }
+    .row-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .row-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .amount { font-weight: 800; color: var(--text); white-space: nowrap; }
+    .muted { color: var(--muted); font-size: 13px; padding: 6px 0; }
+
+    .bar-track {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .bar-fill { height: 100%; background: var(--accent); }
+
+    /* Chat limpo e moderno mantendo a paleta do NICO */
+    .chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border-sub);
+      border-radius: 16px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .chat-item {
+      max-width: 85%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      border-bottom-left-radius: 4px;
+      padding: 10px 13px;
+      align-self: flex-start;
+    }
+    .chat-item.user-msg {
+      background: var(--accent);
+      color: var(--accent-inv);
+      border-color: var(--accent);
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 4px;
+      align-self: flex-end;
+    }
+    .chat-who {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.2px;
+    }
+    .chat-item.user-msg .chat-who {
+      color: var(--accent-inv);
+      opacity: 0.75;
+      text-align: right;
+    }
+    .chat-body {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.48;
+      white-space: pre-line;
+    }
+    .chat-item.user-msg .chat-body {
+      color: var(--accent-inv);
+      font-weight: 600;
+    }
+
+    .bottom-tabs {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 8px;
+    }
+    .bottom-tabs-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 7px 2px;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .tab-btn .ico { font-size: 12px; font-weight: 800; }
+    .tab-btn.active { background: var(--accent); color: var(--accent-inv); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div id="mascot-box" class="bot-mini bot-anim"></div>
+        <div>
+          <div class="brand-title">NICO</div>
+          <div id="mascot-status" class="brand-sub">Assistente pessoal e financeiro</div>
+        </div>
+      </div>
+      <span class="badge">NICO</span>
+    </div>
+  </header>
+
+  <div id="subtabs" class="subtabs-wrap"></div>
+
+  <main class="main">
+    <section id="screen" class="card"></section>
+  </main>
+
+  <nav class="bottom-tabs" aria-label="Abas principais">
+    <div id="bottom-tabs" class="bottom-tabs-inner"></div>
+  </nav>
+
+  <script>
+    var STORAGE_KEY = "nico_super_v2";
+
+    var MAIN_TABS = [
+      { id: "home", ico: "[+]", label: "Inicio" },
+      { id: "transactions", ico: "<->", label: "Lancamentos" },
+      { id: "cards", ico: "[=]", label: "Cartoes" },
+      { id: "accounts", ico: "[#]", label: "Contas" },
+      { id: "planning", ico: "(%)", label: "Metas/Limites" },
+      { id: "ai", ico: ":)", label: "IA" },
+      { id: "settings", ico: "[cfg]", label: "Config" }
+    ];
+
+    var EXTRA_TABS = [
+      { id: "transfers", label: "Transferencias" },
+      { id: "pending", label: "Pendentes" },
+      { id: "archived", label: "Arquivadas" }
+    ];
+
+    var ACCOUNT_TYPES = [
+      "Conta corrente",
+      "Conta poupanca",
+      "Dinheiro em especie",
+      "Carteira digital",
+      "Conta personalizada"
+    ];
+
+    var isRecording = false;
+    var recognitionRef = null;
+
+    function defaultState() {
+      return {
+        tab: "home",
+        editingTxId: null,
+        txKind: "expense",
+        txFrequency: "variavel",
+        txStatus: "pago",
+        search: "",
+        filterKind: "all",
+        accounts: [
+          { id: "acc-1", name: "Conta Principal", type: "Conta corrente", balance: 0, archived: false }
+        ],
+        cards: [],
+        cardPurchases: [],
+        txs: [],
+        budgets: [
+          { id: "bud-1", category: "Alimentacao", limit: 500 },
+          { id: "bud-2", category: "Transporte", limit: 200 },
+          { id: "bud-3", category: "Lazer", limit: 150 },
+          { id: "bud-4", category: "Compras", limit: 300 }
+        ],
+        goals: [
+          { id: "goal-1", title: "Reserva inicial", saved: 0, target: 2000 }
+        ],
+        reminders: [],
+        chat: [
+          {
+            who: "NICO",
+            text: "Oi! Estou pronto. Me diga o que voce quer registrar, consultar ou planejar."
+          }
+        ],
+        settings: {
+          userName: "",
+          theme: "dark",
+          accent: "mono",
+          currency: "BRL",
+          mascotMood: "auto",
+          showSubtabs: true
+        }
+      };
+    }
+
+    function loadState() {
+      var def = defaultState();
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return def;
+        var p = JSON.parse(raw);
+        var cleanChat = Array.isArray(p.chat) && p.chat.length ? p.chat.slice() : def.chat;
+        if (cleanChat.length === 1 && cleanChat[0].text && cleanChat[0].text.indexOf("60 reais") >= 0) {
+          cleanChat = def.chat;
+        }
+        return {
+          tab: p.tab || def.tab,
+          editingTxId: null,
+          txKind: p.txKind || def.txKind,
+          txFrequency: p.txFrequency || def.txFrequency,
+          txStatus: p.txStatus || def.txStatus,
+          search: p.search || "",
+          filterKind: p.filterKind || "all",
+          accounts: (p.accounts && p.accounts.length) ? p.accounts : def.accounts,
+          cards: p.cards || def.cards,
+          cardPurchases: p.cardPurchases || def.cardPurchases,
+          txs: p.txs || [],
+          budgets: (p.budgets && p.budgets.length) ? p.budgets : def.budgets,
+          goals: (p.goals && p.goals.length) ? p.goals : def.goals,
+          reminders: p.reminders || def.reminders,
+          chat: cleanChat,
+          settings: Object.assign({}, def.settings, p.settings || {})
+        };
+      } catch (e) {
+        return def;
+      }
+    }
+
+    var state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function toNum(v) {
+      var n = parseFloat(String(v || "").replace(",", "."));
+      return isNaN(n) ? 0 : n;
+    }
+
+    function fmt(v) {
+      var n = Number(v) || 0;
+      var s = n < 0 ? "-" : "";
+      var cur = (state.settings && state.settings.currency) || "BRL";
+      var prefix = cur === "USD" ? "US$ " : (cur === "EUR" ? "EUR " : "R$ ");
+      return s + prefix + Math.abs(n).toFixed(2).replace(".", ",");
+    }
+
+    function horaAgora() {
+      var d = new Date();
+      return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function applyThemeClasses() {
+      var s = state.settings || defaultState().settings;
+      var cls = [];
+      if (s.theme === "light") cls.push("light");
+      if (s.accent && s.accent !== "mono") cls.push("accent-" + s.accent);
+      document.body.className = cls.join(" ");
+
+      var subEl = document.getElementById("subtabs");
+      if (subEl) {
+        subEl.style.display = s.showSubtabs === false ? "none" : "flex";
+      }
+    }
+
+    function findAccount(id) {
+      var i;
+      for (i = 0; i < state.accounts.length; i++) {
+        if (state.accounts[i].id === id) return state.accounts[i];
+      }
+      return null;
+    }
+
+    function findCard(id) {
+      var i;
+      for (i = 0; i < state.cards.length; i++) {
+        if (state.cards[i].id === id) return state.cards[i];
+      }
+      return null;
+    }
+
+    function applyTxEffect(tx, sign) {
+      var acc = findAccount(tx.accountId);
+      if (!acc || tx.status !== "pago") return;
+      var delta = toNum(tx.amount) * (tx.kind === "income" ? 1 : -1) * sign;
+      acc.balance = toNum(acc.balance) + delta;
+    }
+
+    function getCardUsed(cardId) {
+      var used = 0, i, p;
+      for (i = 0; i < state.cardPurchases.length; i++) {
+        p = state.cardPurchases[i];
+        if (p.cardId === cardId && p.remainingInstallments > 0) {
+          used += toNum(p.installmentAmount) * p.remainingInstallments;
+        }
+      }
+      return used;
+    }
+
+    function getCardNextInvoice(cardId) {
+      var nextVal = 0, i, p;
+      for (i = 0; i < state.cardPurchases.length; i++) {
+        p = state.cardPurchases[i];
+        if (p.cardId === cardId && p.remainingInstallments > 0) {
+          nextVal += toNum(p.installmentAmount);
+        }
+      }
+      return nextVal;
+    }
+
+    function totals() {
+      var totalBal = 0, paidInc = 0, paidExp = 0, pendingExp = 0, cardsUsed = 0, i;
+      for (i = 0; i < state.accounts.length; i++) {
+        if (!state.accounts[i].archived) totalBal += toNum(state.accounts[i].balance);
+      }
+      for (i = 0; i < state.txs.length; i++) {
+        if (state.txs[i].kind === "income" && state.txs[i].status === "pago") paidInc += toNum(state.txs[i].amount);
+        if (state.txs[i].kind === "expense" && state.txs[i].status === "pago") paidExp += toNum(state.txs[i].amount);
+        if (state.txs[i].kind === "expense" && state.txs[i].status === "pendente") pendingExp += toNum(state.txs[i].amount);
+      }
+      for (i = 0; i < state.cards.length; i++) {
+        cardsUsed += getCardUsed(state.cards[i].id);
+      }
+      return { totalBal: totalBal, paidInc: paidInc, paidExp: paidExp, pendingExp: pendingExp, cardsUsed: cardsUsed };
+    }
+
+    function renderMascot() {
+      var box = document.getElementById("mascot-box");
+      var st = document.getElementById("mascot-status");
+      if (!box) return;
+      var t = totals();
+      var mode = (state.settings && state.settings.mascotMood) || "auto";
+      var mood = mode;
+
+      if (mode === "auto") {
+        if (t.totalBal < 0 || t.pendingExp > Math.max(0, t.totalBal)) mood = "alert";
+        else if (t.paidInc > t.paidExp) mood = "happy";
+        else mood = "calm";
+      }
+
+      var mouth = '<path d="M28.5 33C29.8 34.2 34.2 34.2 35.5 33" stroke="#E4E4EA" stroke-width="2" stroke-linecap="round" />';
+      var whoName = (state.settings && state.settings.userName) ? state.settings.userName : "";
+      var statusText = whoName ? "Oi, " + whoName : "Assistente pessoal e financeiro";
+
+      if (mood === "alert") {
+        mouth = '<line x1="28.5" y1="34" x2="35.5" y2="34" stroke="#F4F4F6" stroke-width="2.2" stroke-linecap="round" />';
+      } else if (mood === "happy") {
+        mouth = '<path d="M27.5 32.5C29.5 35.2 34.5 35.2 36.5 32.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />';
+      }
+
+      box.innerHTML =
+        '<svg width="34" height="34" viewBox="0 0 64 64" fill="none">' +
+          '<rect x="4" y="4" width="56" height="56" rx="14" fill="#1C1C22" stroke="#34343E" stroke-width="2" />' +
+          '<line x1="32" y1="9" x2="32" y2="15" stroke="#D4D4DC" stroke-width="2.5" stroke-linecap="round" />' +
+          '<circle cx="32" cy="8" r="2.5" fill="#FFFFFF" />' +
+          '<rect x="17" y="16" width="30" height="27" rx="10" fill="#F4F4F6" />' +
+          '<rect x="21" y="21" width="22" height="15" rx="6" fill="#121216" />' +
+          '<circle cx="27.5" cy="28.5" r="2.6" fill="#FFFFFF" />' +
+          '<circle cx="36.5" cy="28.5" r="2.6" fill="#FFFFFF" />' +
+          mouth +
+        '</svg>';
+      if (st) st.textContent = statusText;
+    }
+
+    function extractFirstAmount(text) {
+      var clean = String(text || "").replace(/(\d+)\.(\d{3})(?=\D|$)/g, "$1$2").replace(",", ".");
+      var match = clean.match(/(\d+(?:\.\d+)?)/);
+      if (!match) return 0;
+      var val = parseFloat(match[1]);
+      return isNaN(val) ? 0 : val;
+    }
+
+    function detectCategoryFromText(low) {
+      if (low.indexOf("comida") >= 0 || low.indexOf("almoco") >= 0 || low.indexOf("jantar") >= 0 || low.indexOf("mercado") >= 0 || low.indexOf("lanche") >= 0 || low.indexOf("aliment") >= 0) {
+        return "Alimentacao";
+      }
+      if (low.indexOf("uber") >= 0 || low.indexOf("onibus") >= 0 || low.indexOf("gasolina") >= 0 || low.indexOf("combustivel") >= 0 || low.indexOf("transporte") >= 0) {
+        return "Transporte";
+      }
+      if (low.indexOf("cinema") >= 0 || low.indexOf("jogo") >= 0 || low.indexOf("lazer") >= 0 || low.indexOf("passeio") >= 0) {
+        return "Lazer";
+      }
+      return "Compras";
+    }
+
+    function createExpenseOrIncome(title, amount, kind, category) {
+      var activeAcc = null, i;
+      for (i = 0; i < state.accounts.length; i++) {
+        if (!state.accounts[i].archived) {
+          activeAcc = state.accounts[i];
+          break;
+        }
+      }
+      var tx = {
+        id: "tx-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        kind: kind,
+        frequency: "variavel",
+        status: "pago",
+        title: title,
+        amount: amount,
+        installments: 1,
+        category: category || (kind === "income" ? "Receita" : "Compras"),
+        subcategory: "",
+        tags: "nico",
+        splitWith: "",
+        attachmentName: "",
+        accountId: activeAcc ? activeAcc.id : "acc-1",
+        date: new Date().toISOString().slice(0, 10)
+      };
+      state.txs.unshift(tx);
+      applyTxEffect(tx, 1);
+      return tx;
+    }
+
+    function createGoalFromClause(clause) {
+      var target = extractFirstAmount(clause);
+      if (target <= 0) target = 1000;
+      var cleaned = clause
+        .replace(/criar?\s+meta\s*(para)?/i, "")
+        .replace(/meta\s*(para)?/i, "")
+        .replace(/r\$\s*\d+(?:[.,]\d+)?/i, "")
+        .replace(/\d+(?:[.,]\d+)?/, "")
+        .trim();
+      var g = {
+        id: "goal-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        title: cleaned || "Nova meta",
+        saved: 0,
+        target: target
+      };
+      state.goals.push(g);
+      return g;
+    }
+
+    function createReminderFromClause(clause) {
+      var when = "Em breve";
+      if (clause.toLowerCase().indexOf("amanha") >= 0) when = "Amanha";
+      else if (clause.toLowerCase().indexOf("hoje") >= 0) when = "Hoje";
+      var cleaned = clause
+        .replace(/me\s+avise/i, "")
+        .replace(/lembrete(\s+para)?/i, "")
+        .replace(/lembrar(\s+de|\s+para)?/i, "")
+        .replace(/amanha/i, "")
+        .replace(/hoje/i, "")
+        .trim();
+      var r = {
+        id: "rem-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        title: cleaned || "Lembrete",
+        when: when,
+        done: false
+      };
+      state.reminders.unshift(r);
+      return r;
+    }
+
+    function executeMultiActionsFromText(text) {
+      var parts = String(text || "").split(/\s+(?:\+|e\s+(?=(?:gastei|paguei|comprei|recebi|ganhei|cria|crie|meta|avise|lembrete|quanto)))/i);
+      var executed = [], i, clause, low, amt;
+
+      for (i = 0; i < parts.length; i++) {
+        clause = parts[i].trim();
+        if (!clause) continue;
+        low = clause.toLowerCase();
+
+        if (low.indexOf("gastei") >= 0 || low.indexOf("paguei") >= 0 || low.indexOf("comprei") >= 0) {
+          amt = extractFirstAmount(clause);
+          if (amt > 0) {
+            var cat = detectCategoryFromText(low);
+            var cleanTitle = clause.replace(/^\s*(nico\s*,?\s*)/i, "").trim();
+            createExpenseOrIncome(cleanTitle, amt, "expense", cat);
+            executed.push("Despesa de " + fmt(amt) + " em " + cat);
+          }
+        } else if (low.indexOf("recebi") >= 0 || low.indexOf("ganhei") >= 0) {
+          amt = extractFirstAmount(clause);
+          if (amt > 0) {
+            var cleanInc = clause.replace(/^\s*(nico\s*,?\s*)/i, "").trim();
+            createExpenseOrIncome(cleanInc, amt, "income", "Receita");
+            executed.push("Receita de " + fmt(amt));
+          }
+        } else if (low.indexOf("meta") >= 0) {
+          var g = createGoalFromClause(clause);
+          executed.push("Meta criada: " + g.title + " (" + fmt(g.target) + ")");
+        } else if (low.indexOf("avise") >= 0 || low.indexOf("lembrete") >= 0 || low.indexOf("lembrar") >= 0) {
+          var r = createReminderFromClause(clause);
+          executed.push("Lembrete: " + r.title + " (" + r.when + ")");
+        }
+      }
+
+      if (executed.length) saveState();
+      return executed;
+    }
+
+    function respondWithNico(q, actionsDone) {
+      var low = String(q || "").toLowerCase();
+      var t = totals();
+      var name = (state.settings && state.settings.userName || "").trim();
+      var prefix = name ? name + ", " : "";
+
+      if (actionsDone.length) {
+        return prefix + "adicionei: " + actionsDone.join(" | ") + ". Saldo atual: " + fmt(t.totalBal) + ".";
+      }
+      if (low.indexOf("gastei") >= 0 || low.indexOf("gastos") >= 0) {
+        return prefix + "voce tem " + fmt(t.paidExp) + " em despesas pagas e " + fmt(t.pendingExp) + " pendentes.";
+      }
+      if (low.indexOf("disponivel") >= 0 || low.indexOf("saldo") >= 0) {
+        return prefix + "seu saldo atual nas contas ativas e " + fmt(t.totalBal) + ".";
+      }
+      if (low.indexOf("fatura") >= 0) {
+        if (!state.cards.length) return prefix + "nenhum cartao cadastrado ainda.";
+        var c0 = state.cards[0];
+        return prefix + "o cartao " + c0.name + " vence dia " + c0.dueDay + " (proxima fatura: " + fmt(getCardNextInvoice(c0.id)) + ").";
+      }
+      if (low.indexOf("assinatura") >= 0 || low.indexOf("recorrente") >= 0) {
+        var rec = 0, i;
+        for (i = 0; i < state.txs.length; i++) {
+          if (state.txs[i].frequency === "recorrente" || state.txs[i].frequency === "fixa") {
+            rec += toNum(state.txs[i].amount);
+          }
+        }
+        return prefix + "voce tem " + fmt(rec) + " em lancamentos recorrentes/fixos.";
+      }
+      return prefix + "anotado. Saldo: " + fmt(t.totalBal) + " | Gastos pagos: " + fmt(t.paidExp) + " | Metas: " + state.goals.length + " | Lembretes: " + state.reminders.length + ".";
+    }
+
+    function sendAiPrompt(overrideText) {
+      var el = document.getElementById("aiPrompt");
+      var q = typeof overrideText === "string" ? overrideText.trim() : (el ? el.value.trim() : "");
+      if (!q) return;
+
+      var senderLabel = (state.settings && state.settings.userName) ? state.settings.userName : "Voce";
+      var agora = horaAgora();
+      state.chat.push({ who: senderLabel, text: q, time: agora, isUser: true });
+      var actionsDone = executeMultiActionsFromText(q);
+      state.chat.push({ who: "NICO", text: respondWithNico(q, actionsDone), time: horaAgora(), isUser: false });
+
+      if (el && typeof overrideText !== "string") el.value = "";
+      saveState();
+      render();
+    }
+
+    function toggleAudioRecording() {
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        var prefix = state.settings.userName ? state.settings.userName + ", " : "";
+        state.chat.push({
+          who: "NICO",
+          text: prefix + "microfone de voz indisponivel neste navegador.",
+          time: horaAgora(),
+          isUser: false
+        });
+        saveState();
+        render();
+        return;
+      }
+
+      if (isRecording && recognitionRef) {
+        recognitionRef.stop();
+        isRecording = false;
+        render();
+        return;
+      }
+
+      var rec = new SpeechRec();
+      recognitionRef = rec;
+      rec.lang = "pt-BR";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      isRecording = true;
+      render();
+
+      rec.onresult = function(event) {
+        isRecording = false;
+        var transcript = "";
+        if (event.results && event.results[0] && event.results[0][0]) {
+          transcript = event.results[0][0].transcript || "";
+        }
+        transcript = transcript.trim();
+        if (transcript) sendAiPrompt(transcript);
+        else render();
+      };
+
+      rec.onerror = function() {
+        isRecording = false;
+        state.chat.push({ who: "NICO", text: "Nao consegui capturar o audio.", time: horaAgora(), isUser: false });
+        saveState();
+        render();
+      };
+
+      rec.onend = function() {
+        if (isRecording) {
+          isRecording = false;
+          render();
+        }
+      };
+
+      rec.start();
+    }
+
+    function addCard() {
+      var name = (document.getElementById("cardName").value || "").trim();
+      var brand = (document.getElementById("cardBrand").value || "Visa").trim();
+      var limit = toNum(document.getElementById("cardLimit").value);
+      var closingDay = Math.min(28, Math.max(1, parseInt(document.getElementById("cardClosing").value, 10) || 5));
+      var dueDay = Math.min(28, Math.max(1, parseInt(document.getElementById("cardDue").value, 10) || 12));
+      var extraHolder = (document.getElementById("cardExtra").value || "").trim();
+      if (!name || limit <= 0) return;
+
+      state.cards.push({
+        id: "card-" + Date.now(),
+        name: name,
+        brand: brand,
+        limit: limit,
+        closingDay: closingDay,
+        dueDay: dueDay,
+        extraHolder: extraHolder
+      });
+      saveState();
+      render();
+    }
+
+    function addCardPurchase() {
+      var cardId = document.getElementById("cpCard").value;
+      var title = (document.getElementById("cpTitle").value || "").trim();
+      var totalAmt = toNum(document.getElementById("cpAmount").value);
+      var installments = Math.max(1, parseInt(document.getElementById("cpInstallments").value, 10) || 1);
+      if (!cardId || !title || totalAmt <= 0) return;
+
+      var instVal = totalAmt / installments;
+      state.cardPurchases.unshift({
+        id: "cp-" + Date.now(),
+        cardId: cardId,
+        title: title,
+        totalAmount: totalAmt,
+        installments: installments,
+        remainingInstallments: installments,
+        installmentAmount: instVal
+      });
+      saveState();
+      render();
+    }
+
+    function advanceInstallment(id) {
+      var i, p;
+      for (i = 0; i < state.cardPurchases.length; i++) {
+        p = state.cardPurchases[i];
+        if (p.id === id && p.remainingInstallments > 0) p.remainingInstallments -= 1;
+      }
+      saveState();
+      render();
+    }
+
+    function saveBudget() {
+      var cat = (document.getElementById("budCat").value || "").trim();
+      var lim = toNum(document.getElementById("budLim").value);
+      if (!cat || lim <= 0) return;
+      var found = false, i;
+      for (i = 0; i < state.budgets.length; i++) {
+        if (state.budgets[i].category.toLowerCase() === cat.toLowerCase()) {
+          state.budgets[i].limit = lim;
+          found = true;
+        }
+      }
+      if (!found) state.budgets.push({ id: "bud-" + Date.now(), category: cat, limit: lim });
+      saveState();
+      render();
+    }
+
+    function addGoal() {
+      var title = (document.getElementById("goalTitle").value || "").trim();
+      var target = toNum(document.getElementById("goalTarget").value);
+      if (!title || target <= 0) return;
+      state.goals.push({ id: "goal-" + Date.now(), title: title, saved: 0, target: target });
+      saveState();
+      render();
+    }
+
+    function depositGoal(id) {
+      var i, g;
+      for (i = 0; i < state.goals.length; i++) {
+        g = state.goals[i];
+        if (g.id === id) {
+          g.saved = toNum(g.saved) + 100;
+          if (g.saved >= g.target) {
+            var name = state.settings.userName ? state.settings.userName : "voce";
+            state.chat.push({ who: "NICO", text: "Meta '" + g.title + "' concluida, " + name + ".", time: horaAgora(), isUser: false });
+          }
+        }
+      }
+      saveState();
+      render();
+    }
+
+    function addReminder() {
+      var title = (document.getElementById("remTitle").value || "").trim();
+      var when = (document.getElementById("remWhen").value || "Hoje").trim();
+      if (!title) return;
+      state.reminders.unshift({ id: "rem-" + Date.now(), title: title, when: when, done: false });
+      saveState();
+      render();
+    }
+
+    function toggleReminder(id) {
+      var i;
+      for (i = 0; i < state.reminders.length; i++) {
+        if (state.reminders[i].id === id) state.reminders[i].done = !state.reminders[i].done;
+      }
+      saveState();
+      render();
+    }
+
+    function updateSetting(key, val) {
+      state.settings[key] = val;
+      saveState();
+      applyThemeClasses();
+      render();
+    }
+
+    function saveSettingsForm() {
+      var nameEl = document.getElementById("cfgUserName");
+      if (nameEl) state.settings.userName = nameEl.value.trim();
+      saveState();
+      applyThemeClasses();
+      render();
+    }
+
+    function exportBackup() {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "nico-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(file) {
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          var parsed = JSON.parse(e.target.result);
+          if (parsed && typeof parsed === "object") {
+            state = Object.assign({}, defaultState(), parsed);
+            state.settings = Object.assign({}, defaultState().settings, parsed.settings || {});
+            saveState();
+            applyThemeClasses();
+            render();
+          }
+        } catch (err) {}
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      if (!confirm("Apagar todos os dados salvos do NICO neste navegador?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      applyThemeClasses();
+      render();
+    }
+
+    function openTab(id) {
+      state.tab = id;
+      state.editingTxId = null;
+      saveState();
+      render();
+    }
+
+    function addAccount() {
+      var name = (document.getElementById("accName").value || "").trim();
+      var type = document.getElementById("accType").value;
+      var balance = toNum(document.getElementById("accBalance").value);
+      if (!name) return;
+      state.accounts.push({
+        id: "acc-" + Date.now(),
+        name: name,
+        type: type,
+        balance: balance,
+        archived: false
+      });
+      saveState();
+      render();
+    }
+
+    function adjustAccountBalance(id) {
+      var acc = findAccount(id);
+      if (!acc) return;
+      var input = prompt("Novo saldo para " + acc.name + ":", String(acc.balance));
+      if (input === null) return;
+      acc.balance = toNum(input);
+      saveState();
+      render();
+    }
+
+    function toggleArchiveAccount(id) {
+      var acc = findAccount(id);
+      if (!acc) return;
+      acc.archived = !acc.archived;
+      saveState();
+      render();
+    }
+
+    function doTransfer() {
+      var fromId = document.getElementById("trFrom").value;
+      var toId = document.getElementById("trTo").value;
+      var amt = toNum(document.getElementById("trAmount").value);
+      var note = (document.getElementById("trNote").value || "Transferencia entre contas").trim();
+      var accFrom = findAccount(fromId);
+      var accTo = findAccount(toId);
+      if (!accFrom || !accTo || fromId === toId || amt <= 0) return;
+
+      accFrom.balance = toNum(accFrom.balance) - amt;
+      accTo.balance = toNum(accTo.balance) + amt;
+
+      state.txs.unshift({
+        id: "tx-" + Date.now(),
+        kind: "transfer",
+        frequency: "variavel",
+        status: "pago",
+        title: note + " (" + accFrom.name + " -> " + accTo.name + ")",
+        amount: amt,
+        installments: 1,
+        category: "Transferencia",
+        subcategory: "",
+        tags: "transferencia",
+        splitWith: "",
+        attachmentName: "",
+        accountId: accFrom.id,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveState();
+      render();
+    }
+
+    function saveTx() {
+      var title = (document.getElementById("txTitle").value || "").trim();
+      var amount = toNum(document.getElementById("txAmount").value);
+      var category = (document.getElementById("txCategory").value || "Geral").trim();
+      var subcategory = (document.getElementById("txSubcategory").value || "").trim();
+      var tags = (document.getElementById("txTags").value || "").trim();
+      var splitWith = (document.getElementById("txSplit").value || "").trim();
+      var accountId = document.getElementById("txAccount").value;
+      var date = document.getElementById("txDate").value || new Date().toISOString().slice(0, 10);
+      var installments = Math.max(1, parseInt(document.getElementById("txInstallments").value, 10) || 1);
+      var fileInput = document.getElementById("txAttachment");
+      var attachmentName = (fileInput && fileInput.files && fileInput.files[0]) ? fileInput.files[0].name : "";
+
+      if (!title || amount <= 0) return;
+
+      if (state.editingTxId) {
+        var i, oldTx;
+        for (i = 0; i < state.txs.length; i++) {
+          if (state.txs[i].id === state.editingTxId) {
+            oldTx = state.txs[i];
+            applyTxEffect(oldTx, -1);
+            oldTx.kind = state.txKind;
+            oldTx.frequency = state.txFrequency;
+            oldTx.status = state.txStatus;
+            oldTx.title = title;
+            oldTx.amount = amount;
+            oldTx.installments = installments;
+            oldTx.category = category;
+            oldTx.subcategory = subcategory;
+            oldTx.tags = tags;
+            oldTx.splitWith = splitWith;
+            if (attachmentName) oldTx.attachmentName = attachmentName;
+            oldTx.accountId = accountId;
+            oldTx.date = date;
+            applyTxEffect(oldTx, 1);
+            break;
+          }
+        }
+        state.editingTxId = null;
+      } else {
+        var tx = {
+          id: "tx-" + Date.now(),
+          kind: state.txKind,
+          frequency: state.txFrequency,
+          status: state.txStatus,
+          title: title,
+          amount: amount,
+          installments: installments,
+          category: category,
+          subcategory: subcategory,
+          tags: tags,
+          splitWith: splitWith,
+          attachmentName: attachmentName,
+          accountId: accountId,
+          date: date
+        };
+        state.txs.unshift(tx);
+        applyTxEffect(tx, 1);
+      }
+
+      saveState();
+      render();
+    }
+
+    function startEditTx(id) {
+      var i;
+      for (i = 0; i < state.txs.length; i++) {
+        if (state.txs[i].id === id) {
+          state.editingTxId = id;
+          state.txKind = state.txs[i].kind === "income" ? "income" : "expense";
+          state.txFrequency = state.txs[i].frequency || "variavel";
+          state.txStatus = state.txs[i].status || "pago";
+          state.tab = "transactions";
+          render();
+          return;
+        }
+      }
+    }
+
+    function markTxPaid(id) {
+      var i, tx;
+      for (i = 0; i < state.txs.length; i++) {
+        tx = state.txs[i];
+        if (tx.id === id && tx.status !== "pago") {
+          tx.status = "pago";
+          applyTxEffect(tx, 1);
+        }
+      }
+      saveState();
+      render();
+    }
+
+    function deleteTx(id) {
+      var i, next = [];
+      for (i = 0; i < state.txs.length; i++) {
+        if (state.txs[i].id === id) applyTxEffect(state.txs[i], -1);
+        else next.push(state.txs[i]);
+      }
+      state.txs = next;
+      if (state.editingTxId === id) state.editingTxId = null;
+      saveState();
+      render();
+    }
+
+    function renderHome() {
+      var t = totals();
+      var html =
+        '<div class="section-title">Resumo geral</div>' +
+        '<div class="kpis">' +
+          '<div class="kpi"><div class="kpi-label">Saldo nas contas</div><div class="kpi-val">' + fmt(t.totalBal) + '</div></div>' +
+          '<div class="kpi"><div class="kpi-label">Receitas pagas</div><div class="kpi-val">' + fmt(t.paidInc) + '</div></div>' +
+          '<div class="kpi"><div class="kpi-label">Despesas pagas</div><div class="kpi-val">' + fmt(t.paidExp) + '</div></div>' +
+          '<div class="kpi"><div class="kpi-label">Pendentes / Cartoes</div><div class="kpi-val">' + fmt(t.pendingExp + t.cardsUsed) + '</div></div>' +
+        '</div>' +
+        '<div class="btn-row">' +
+          '<button class="btn-primary" onclick="openTab(\'transactions\')">Novo lancamento</button>' +
+          '<button class="btn-pill" onclick="openTab(\'ai\')">Falar com NICO</button>' +
+          '<button class="btn-pill" onclick="openTab(\'transfers\')">Transferencias</button>' +
+          '<button class="btn-pill" onclick="openTab(\'pending\')">Pendentes</button>' +
+        '</div>' +
+        '<div class="sub-title">Ultimos lancamentos</div>';
+
+      if (!state.txs.length) {
+        html += '<div class="muted">Nenhum lancamento registrado ainda.</div>';
+      } else {
+        var limit = Math.min(5, state.txs.length), i, tx, acc;
+        for (i = 0; i < limit; i++) {
+          tx = state.txs[i];
+          acc = findAccount(tx.accountId);
+          html +=
+            '<div class="row">' +
+              '<div>' +
+                '<div class="row-title">' + tx.title + '</div>' +
+                '<div class="row-meta">' + tx.category + ' • ' + (acc ? acc.name : "Conta") + ' • ' + tx.status + '</div>' +
+              '</div>' +
+              '<div class="amount">' + (tx.kind === "income" ? "+" : "-") + fmt(tx.amount) + '</div>' +
+            '</div>';
+        }
+      }
+      return html;
+    }
+
+    function renderTransactions() {
+      var editing = null, i;
+      if (state.editingTxId) {
+        for (i = 0; i < state.txs.length; i++) {
+          if (state.txs[i].id === state.editingTxId) { editing = state.txs[i]; break; }
+        }
+      }
+
+      var accOpts = "", acc;
+      for (i = 0; i < state.accounts.length; i++) {
+        acc = state.accounts[i];
+        if (!acc.archived) {
+          var sel = (editing && editing.accountId === acc.id) ? " selected" : "";
+          accOpts += '<option value="' + acc.id + '"' + sel + '>' + acc.name + '</option>';
+        }
+      }
+
+      var html =
+        '<div class="section-title">' + (editing ? "Editar lancamento" : "Lancamentos") + '</div>' +
+        '<div class="btn-row">' +
+          '<button class="btn-pill ' + (state.txKind === "expense" ? "active" : "") + '" onclick="state.txKind=\'expense\';render()">Despesa</button>' +
+          '<button class="btn-pill ' + (state.txKind === "income" ? "active" : "") + '" onclick="state.txKind=\'income\';render()">Receita</button>' +
+          '<button class="btn-pill ' + (state.txFrequency === "variavel" ? "active" : "") + '" onclick="state.txFrequency=\'variavel\';render()">Variavel</button>' +
+          '<button class="btn-pill ' + (state.txFrequency === "fixa" ? "active" : "") + '" onclick="state.txFrequency=\'fixa\';render()">Fixa</button>' +
+          '<button class="btn-pill ' + (state.txFrequency === "recorrente" ? "active" : "") + '" onclick="state.txFrequency=\'recorrente\';render()">Recorrente</button>' +
+          '<button class="btn-pill ' + (state.txStatus === "pago" ? "active" : "") + '" onclick="state.txStatus=\'pago\';render()">Pago</button>' +
+          '<button class="btn-pill ' + (state.txStatus === "pendente" ? "active" : "") + '" onclick="state.txStatus=\'pendente\';render()">Pendente</button>' +
+        '</div>' +
+        '<div class="form-grid">' +
+          '<input id="txTitle" placeholder="Descricao" value="' + (editing ? editing.title : "") + '" />' +
+          '<input id="txAmount" placeholder="Valor (ex: 45,90)" value="' + (editing ? editing.amount : "") + '" />' +
+          '<input id="txCategory" placeholder="Categoria" value="' + (editing ? editing.category : "Alimentacao") + '" />' +
+          '<input id="txSubcategory" placeholder="Subcategoria" value="' + (editing ? (editing.subcategory || "") : "") + '" />' +
+          '<input id="txTags" placeholder="Tags" value="' + (editing ? (editing.tags || "") : "") + '" />' +
+          '<input id="txSplit" placeholder="Dividir com" value="' + (editing ? (editing.splitWith || "") : "") + '" />' +
+          '<select id="txAccount">' + accOpts + '</select>' +
+          '<input id="txDate" type="date" value="' + (editing ? editing.date : new Date().toISOString().slice(0, 10)) + '" />' +
+          '<input id="txInstallments" type="number" min="1" placeholder="Parcelas" value="' + (editing ? (editing.installments || 1) : 1) + '" />' +
+          '<input id="txAttachment" type="file" />' +
+        '</div>' +
+        '<div class="btn-row">' +
+          '<button class="btn-primary" onclick="saveTx()">' + (editing ? "Salvar alteracao" : "Adicionar lancamento") + '</button>' +
+          (editing ? '<button class="btn-pill" onclick="state.editingTxId=null;render()">Cancelar</button>' : '') +
+        '</div>' +
+        '<div class="form-grid">' +
+          '<input placeholder="Buscar lancamento..." value="' + state.search + '" oninput="state.search=this.value;render()" />' +
+          '<select onchange="state.filterKind=this.value;render()">' +
+            '<option value="all"' + (state.filterKind === "all" ? " selected" : "") + '>Todos</option>' +
+            '<option value="expense"' + (state.filterKind === "expense" ? " selected" : "") + '>Despesas</option>' +
+            '<option value="income"' + (state.filterKind === "income" ? " selected" : "") + '>Receitas</option>' +
+            '<option value="transfer"' + (state.filterKind === "transfer" ? " selected" : "") + '>Transferencias</option>' +
+          '</select>' +
+        '</div>';
+
+      var q = (state.search || "").toLowerCase(), shown = 0, tx;
+      for (i = 0; i < state.txs.length; i++) {
+        tx = state.txs[i];
+        if (state.filterKind !== "all" && tx.kind !== state.filterKind) continue;
+        if (q && (tx.title + " " + tx.category + " " + (tx.tags || "")).toLowerCase().indexOf(q) < 0) continue;
+        shown++;
+        html +=
+          '<div class="row">' +
+            '<div>' +
+              '<div class="row-title">' + tx.title + '</div>' +
+              '<div class="row-meta">' + tx.category + ' • ' + tx.frequency + ' • ' + tx.status + ' • ' + tx.date + (tx.attachmentName ? ' • ' + tx.attachmentName : '') + '</div>' +
+            '</div>' +
+            '<div class="row-right">' +
+              '<span class="amount">' + (tx.kind === "income" ? "+" : "-") + fmt(tx.amount) + '</span>' +
+              '<button class="btn-mini" onclick="startEditTx(\'' + tx.id + '\')">Editar</button>' +
+              '<button class="btn-mini" onclick="deleteTx(\'' + tx.id + '\')">Excluir</button>' +
+            '</div>' +
+          '</div>';
+      }
+      if (!shown) html += '<div class="muted">Nenhum lancamento encontrado.</div>';
+      return html;
+    }
+
+    function renderCards() {
+      var html =
+        '<div class="section-title">Cartoes de credito</div>' +
+        '<div class="form-grid">' +
+          '<input id="cardName" placeholder="Nome do cartao (ex: Nubank)" />' +
+          '<input id="cardBrand" placeholder="Bandeira (ex: Mastercard)" />' +
+          '<input id="cardLimit" placeholder="Limite total" />' +
+          '<input id="cardClosing" placeholder="Dia fechamento (1-28)" value="5" />' +
+          '<input id="cardDue" placeholder="Dia vencimento (1-28)" value="12" />' +
+          '<input id="cardExtra" placeholder="Adicional (opcional)" />' +
+        '</div>' +
+        '<div class="btn-row"><button class="btn-primary" onclick="addCard()">Adicionar cartao</button></div>';
+
+      var opts = "", i, c;
+      for (i = 0; i < state.cards.length; i++) {
+        c = state.cards[i];
+        opts += '<option value="' + c.id + '">' + c.name + '</option>';
+      }
+
+      if (state.cards.length) {
+        html +=
+          '<div class="sub-title">Compra parcelada no cartao</div>' +
+          '<div class="form-grid">' +
+            '<select id="cpCard">' + opts + '</select>' +
+            '<input id="cpTitle" placeholder="Descricao da compra" />' +
+            '<input id="cpAmount" placeholder="Valor total" />' +
+            '<input id="cpInstallments" type="number" min="1" value="1" placeholder="Parcelas" />' +
+          '</div>' +
+          '<div class="btn-row"><button class="btn-primary" onclick="addCardPurchase()">Lancar no cartao</button></div>';
+      }
+
+      for (i = 0; i < state.cards.length; i++) {
+        c = state.cards[i];
+        var used = getCardUsed(c.id);
+        var avail = Math.max(0, toNum(c.limit) - used);
+        var nextInv = getCardNextInvoice(c.id);
+        var pct = Math.min(100, Math.round((used / Math.max(1, toNum(c.limit))) * 100));
+        html +=
+          '<div class="row">' +
+            '<div style="width:100%">' +
+              '<div class="row-title">' + c.name + ' (' + c.brand + ')</div>' +
+              '<div class="row-meta">Limite ' + fmt(c.limit) + ' • Usado ' + fmt(used) + ' • Disponivel ' + fmt(avail) + ' • Prox. fatura ' + fmt(nextInv) + ' • Fecha dia ' + c.closingDay + ' / Vence dia ' + c.dueDay + '</div>' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      for (i = 0; i < state.cardPurchases.length; i++) {
+        var p = state.cardPurchases[i];
+        var cardObj = findCard(p.cardId);
+        html +=
+          '<div class="row">' +
+            '<div>' +
+              '<div class="row-title">' + p.title + '</div>' +
+              '<div class="row-meta">' + (cardObj ? cardObj.name : "Cartao") + ' • ' + p.remainingInstallments + '/' + p.installments + 'x de ' + fmt(p.installmentAmount) + '</div>' +
+            '</div>' +
+            '<div class="row-right">' +
+              '<span class="amount">' + fmt(p.totalAmount) + '</span>' +
+              (p.remainingInstallments > 0 ? '<button class="btn-mini" onclick="advanceInstallment(\'' + p.id + '\')">Pagar 1 parcela</button>' : '<span class="row-meta">Quitada</span>') +
+            '</div>' +
+          '</div>';
+      }
+      return html;
+    }
+
+    function renderAccounts() {
+      var typeOpts = "", i, acc;
+      for (i = 0; i < ACCOUNT_TYPES.length; i++) {
+        typeOpts += '<option value="' + ACCOUNT_TYPES[i] + '">' + ACCOUNT_TYPES[i] + '</option>';
+      }
+
+      var html =
+        '<div class="section-title">Contas e carteiras</div>' +
+        '<div class="form-grid">' +
+          '<input id="accName" placeholder="Nome da conta (ex: Nubank, Carteira)" />' +
+          '<select id="accType">' + typeOpts + '</select>' +
+          '<input id="accBalance" placeholder="Saldo inicial" value="0" />' +
+        '</div>' +
+        '<div class="btn-row"><button class="btn-primary" onclick="addAccount()">Criar conta</button></div>';
+
+      for (i = 0; i < state.accounts.length; i++) {
+        acc = state.accounts[i];
+        if (acc.archived) continue;
+        html +=
+          '<div class="row">' +
+            '<div>' +
+              '<div class="row-title">' + acc.name + '</div>' +
+              '<div class="row-meta">' + acc.type + '</div>' +
+            '</div>' +
+            '<div class="row-right">' +
+              '<span class="amount">' + fmt(acc.balance) + '</span>' +
+              '<button class="btn-mini" onclick="adjustAccountBalance(\'' + acc.id + '\')">Ajustar saldo</button>' +
+              '<button class="btn-mini" onclick="toggleArchiveAccount(\'' + acc.id + '\')">Arquivar</button>' +
+            '</div>' +
+          '</div>';
+      }
+      return html;
+    }
+
+    function renderTransfers() {
+      var opts = "", i, acc;
+      for (i = 0; i < state.accounts.length; i++) {
+        acc = state.accounts[i];
+        if (!acc.archived) opts += '<option value="' + acc.id + '">' + acc.name + ' (' + fmt(acc.balance) + ')</option>';
+      }
+      return (
+        '<div class="section-title">Transferencias entre contas</div>' +
+        '<div class="form-grid">' +
+          '<select id="trFrom">' + opts + '</select>' +
+          '<select id="trTo">' + opts + '</select>' +
+          '<input id="trAmount" placeholder="Valor da transferencia" />' +
+          '<input id="trNote" placeholder="Observacao (opcional)" />' +
+        '</div>' +
+        '<div class="btn-row"><button class="btn-primary" onclick="doTransfer()">Transferir agora</button></div>'
+      );
+    }
+
+    function renderPending() {
+      var html = '<div class="section-title">Lancamentos pendentes</div>', found = 0, i, tx;
+      for (i = 0; i < state.txs.length; i++) {
+        tx = state.txs[i];
+        if (tx.status === "pendente") {
+          found++;
+          html +=
+            '<div class="row">' +
+              '<div>' +
+                '<div class="row-title">' + tx.title + '</div>' +
+                '<div class="row-meta">' + tx.category + ' • ' + tx.date + '</div>' +
+              '</div>' +
+              '<div class="row-right">' +
+                '<span class="amount">' + fmt(tx.amount) + '</span>' +
+                '<button class="btn-mini" onclick="markTxPaid(\'' + tx.id + '\')">Marcar pago</button>' +
+              '</div>' +
+            '</div>';
+        }
+      }
+      if (!found) html += '<div class="muted">Nenhum lancamento pendente.</div>';
+      return html;
+    }
+
+    function renderArchived() {
+      var html = '<div class="section-title">Contas arquivadas</div>', found = 0, i, acc;
+      for (i = 0; i < state.accounts.length; i++) {
+        acc = state.accounts[i];
+        if (acc.archived) {
+          found++;
+          html +=
+            '<div class="row">' +
+              '<div>' +
+                '<div class="row-title">' + acc.name + '</div>' +
+                '<div class="row-meta">' + acc.type + ' • ' + fmt(acc.balance) + '</div>' +
+              '</div>' +
+              '<button class="btn-mini" onclick="toggleArchiveAccount(\'' + acc.id + '\')">Reativar</button>' +
+            '</div>';
+        }
+      }
+      if (!found) html += '<div class="muted">Nenhuma conta arquivada.</div>';
+      return html;
+    }
+
+    function categorySpent(cat) {
+      var sum = 0, i, tx;
+      for (i = 0; i < state.txs.length; i++) {
+        tx = state.txs[i];
+        if (tx.kind === "expense" && tx.status === "pago" && tx.category.toLowerCase() === String(cat).toLowerCase()) {
+          sum += toNum(tx.amount);
+        }
+      }
+      return sum;
+    }
+
+    function renderPlanning() {
+      var html =
+        '<div class="section-title">Limites, metas e lembretes</div>' +
+        '<div class="sub-title">Limites por categoria</div>' +
+        '<div class="form-grid">' +
+          '<input id="budCat" placeholder="Categoria" />' +
+          '<input id="budLim" placeholder="Limite mensal" />' +
+        '</div>' +
+        '<div class="btn-row"><button class="btn-primary" onclick="saveBudget()">Salvar limite</button></div>';
+
+      var i, b, spent, pct;
+      for (i = 0; i < state.budgets.length; i++) {
+        b = state.budgets[i];
+        spent = categorySpent(b.category);
+        pct = Math.min(100, Math.round((spent / Math.max(1, toNum(b.limit))) * 100));
+        html +=
+          '<div class="row">' +
+            '<div style="width:100%">' +
+              '<div class="row-title">' + b.category + ': ' + fmt(spent) + ' / ' + fmt(b.limit) + '</div>' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      html +=
+        '<div class="sub-title">Metas financeiras</div>' +
+        '<div class="form-grid">' +
+          '<input id="goalTitle" placeholder="Nome da meta" />' +
+          '<input id="goalTarget" placeholder="Valor alvo" />' +
+        '</div>' +
+        '<div class="btn-row"><button class="btn-primary" onclick="addGoal()">Criar meta</button></div>';
+
+      var g;
+      for (i = 0; i < state.goals.length; i++) {
+        g = state.goals[i];
+        pct = Math.min(100, Math.round((toNum(g.saved) / Math.max(1, toNum(g.target))) * 100));
+        html +=
+          '<div class="row">' +
+            '<div style="width:100%">' +
+              '<div class="row-title">' + g.title + ' — ' + fmt(g.saved) + ' / ' + fmt(g.target) + ' (' + pct + '%)</div>' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+            '</div>' +
+            '<button class="btn-mini" onclick="depositGoal(\'' + g.id + '\')">+ R$ 100</button>' +
+          '</div>';
+      }
+
+      html +=
+        '<div class="sub-title">Lembretes</div>' +
+        '<div class="form-grid">' +
+          '<input id="remTitle" placeholder="Ex: Pagar internet" />' +
+          '<input id="remWhen" placeholder="Quando (ex: Amanha)" value="Hoje" />' +
+        '</div>' +
+        '<div class="btn-row"><button class="btn-primary" onclick="addReminder()">Adicionar lembrete</button></div>';
+
+      var r;
+      for (i = 0; i < state.reminders.length; i++) {
+        r = state.reminders[i];
+        html +=
+          '<div class="row">' +
+            '<div>' +
+              '<div class="row-title">' + (r.done ? "[OK] " : "") + r.title + '</div>' +
+              '<div class="row-meta">' + r.when + '</div>' +
+            '</div>' +
+            '<button class="btn-mini" onclick="toggleReminder(\'' + r.id + '\')">' + (r.done ? "Reabrir" : "Concluir") + '</button>' +
+          '</div>';
+      }
+      return html;
+    }
+
+    function renderAi() {
+      var micLabel = isRecording ? "Gravando... toque para parar" : "Falar por audio";
+      var html =
+        '<div class="section-title">NICO</div>' +
+        '<div class="form-grid">' +
+          '<textarea id="aiPrompt" class="full" placeholder="Escreva ou fale o que deseja registrar ou consultar..."></textarea>' +
+        '</div>' +
+        '<div class="btn-row">' +
+          '<button class="btn-primary" onclick="sendAiPrompt()">Enviar para NICO</button>' +
+          '<button class="btn-pill ' + (isRecording ? "active" : "") + '" onclick="toggleAudioRecording()">' + micLabel + '</button>' +
+          '<button class="btn-pill" onclick="sendAiPrompt(\'qual meu saldo\')">Saldo</button>' +
+          '<button class="btn-pill" onclick="sendAiPrompt(\'quanto gastei\')">Gastos</button>' +
+          '<button class="btn-pill" onclick="sendAiPrompt(\'fatura do cartao\')">Fatura</button>' +
+        '</div>' +
+        '<div class="chat-list">';
+
+      var i, m, timeLabel;
+      for (i = 0; i < state.chat.length; i++) {
+        m = state.chat[i];
+        timeLabel = m.time ? " • " + m.time : "";
+        html +=
+          '<div class="chat-item' + (m.isUser ? " user-msg" : "") + '">' +
+            '<div class="chat-who">' + m.who + timeLabel + '</div>' +
+            '<div class="chat-body">' + m.text + '</div>' +
+          '</div>';
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function renderSettings() {
+      var s = state.settings || defaultState().settings;
+      return (
+        '<div class="section-title">Configuracoes</div>' +
+        '<div class="form-grid">' +
+          '<input id="cfgUserName" placeholder="Como o NICO deve te chamar" value="' + (s.userName || "") + '" />' +
+          '<select onchange="updateSetting(\'currency\', this.value)">' +
+            '<option value="BRL"' + (s.currency === "BRL" ? " selected" : "") + '>Real (BRL)</option>' +
+            '<option value="USD"' + (s.currency === "USD" ? " selected" : "") + '>Dolar (USD)</option>' +
+            '<option value="EUR"' + (s.currency === "EUR" ? " selected" : "") + '>Euro (EUR)</option>' +
+          '</select>' +
+          '<select onchange="updateSetting(\'theme\', this.value)">' +
+            '<option value="dark"' + (s.theme === "dark" ? " selected" : "") + '>Tema Escuro</option>' +
+            '<option value="light"' + (s.theme === "light" ? " selected" : "") + '>Tema Claro</option>' +
+          '</select>' +
+          '<select onchange="updateSetting(\'accent\', this.value)">' +
+            '<option value="mono"' + (s.accent === "mono" ? " selected" : "") + '>Destaque Padrao</option>' +
+            '<option value="silver"' + (s.accent === "silver" ? " selected" : "") + '>Prata</option>' +
+            '<option value="slate"' + (s.accent === "slate" ? " selected" : "") + '>Grafite</option>' +
+            '<option value="zinc"' + (s.accent === "zinc" ? " selected" : "") + '>Cinza Claro</option>' +
+          '</select>' +
+          '<select onchange="updateSetting(\'mascotMood\', this.value)">' +
+            '<option value="auto"' + (s.mascotMood === "auto" ? " selected" : "") + '>Expressao automatica</option>' +
+            '<option value="happy"' + (s.mascotMood === "happy" ? " selected" : "") + '>Expressao positiva</option>' +
+            '<option value="calm"' + (s.mascotMood === "calm" ? " selected" : "") + '>Expressao neutra</option>' +
+            '<option value="alert"' + (s.mascotMood === "alert" ? " selected" : "") + '>Expressao atencao</option>' +
+          '</select>' +
+          '<select onchange="updateSetting(\'showSubtabs\', this.value === \'true\')">' +
+            '<option value="true"' + (s.showSubtabs !== false ? " selected" : "") + '>Mostrar atalhos superiores</option>' +
+            '<option value="false"' + (s.showSubtabs === false ? " selected" : "") + '>Ocultar atalhos superiores</option>' +
+          '</select>' +
+        '</div>' +
+        '<div class="btn-row">' +
+          '<button class="btn-primary" onclick="saveSettingsForm()">Salvar configuracoes</button>' +
+          '<button class="btn-pill" onclick="exportBackup()">Exportar backup JSON</button>' +
+          '<label class="btn-pill">Importar JSON <input type="file" accept="application/json" style="display:none" onchange="importBackup(this.files[0])" /></label>' +
+          '<button class="btn-pill" onclick="resetAllData()">Resetar dados</button>' +
+        '</div>'
+      );
+    }
+
+    function renderSubtabs() {
+      var el = document.getElementById("subtabs");
+      if (!el) return;
+      var html = "", i, t;
+      for (i = 0; i < EXTRA_TABS.length; i++) {
+        t = EXTRA_TABS[i];
+        html += '<button class="subtab ' + (state.tab === t.id ? "active" : "") + '" onclick="openTab(\'' + t.id + '\')">' + t.label + '</button>';
+      }
+      el.innerHTML = html;
+    }
+
+    function renderBottomTabs() {
+      var el = document.getElementById("bottom-tabs");
+      if (!el) return;
+      var html = "", i, t, active;
+      for (i = 0; i < MAIN_TABS.length; i++) {
+        t = MAIN_TABS[i];
+        active = state.tab === t.id || (t.id === "accounts" && (state.tab === "transfers" || state.tab === "pending" || state.tab === "archived"));
+        html +=
+          '<button class="tab-btn ' + (active ? "active" : "") + '" onclick="openTab(\'' + t.id + '\')">' +
+            '<span class="ico">' + t.ico + '</span>' +
+            '<span>' + t.label + '</span>' +
+          '</button>';
+      }
+      el.innerHTML = html;
+    }
+
+    function render() {
+      applyThemeClasses();
+      renderMascot();
+      renderSubtabs();
+      renderBottomTabs();
+
+      var screen = document.getElementById("screen");
+      if (!screen) return;
+
+      if (state.tab === "home") screen.innerHTML = renderHome();
+      else if (state.tab === "transactions") screen.innerHTML = renderTransactions();
+      else if (state.tab === "cards") screen.innerHTML = renderCards();
+      else if (state.tab === "accounts") screen.innerHTML = renderAccounts();
+      else if (state.tab === "transfers") screen.innerHTML = renderTransfers();
+      else if (state.tab === "pending") screen.innerHTML = renderPending();
+      else if (state.tab === "archived") screen.innerHTML = renderArchived();
+      else if (state.tab === "planning") screen.innerHTML = renderPlanning();
+      else if (state.tab === "ai") screen.innerHTML = renderAi();
+      else if (state.tab === "settings") screen.innerHTML = renderSettings();
+      else screen.innerHTML = renderHome();
+
+      var chatBox = document.querySelector(".chat-list");
+      if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    render();
+  </script>
+</body>
+</html>
